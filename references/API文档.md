@@ -83,12 +83,12 @@
 
 ## 2. 数据清洗接口
 
-### 2.1 缺失值处理
+### 2.1 统一清洗与高亮
 
 #### 2.1.1 基本信息
-> 接口名: fillMissing
+> 接口名: cleanDataset
 >
-> 请求路径: /datasets/{id}/clean/missing
+> 请求路径: /datasets/{id}/clean
 >
 > 请求方式: POST
 
@@ -97,9 +97,12 @@
 | 参数名称 | 说明 | 类型 | 是否必须 | 备注 |
 | ---- | -------- | ------ | ------ | ----------|
 | id | 数据集ID | String | 是 | |
-| strategy | 处理策略 | String | 是 | drop/mean/median/mode/custom |
-| value | 自定义值 | String | 否 | strategy=custom 时必填 |
-| columns | 目标列 | Array | 否 | 默认全部列 |
+| missingStrategy | 缺失值处理策略 | String | 否 | drop/mean/median/mode/custom |
+| missingValue | 缺失值自定义值 | String | 否 | missingStrategy=custom 时必填 |
+| outlierMethod | 异常值检测方法 | String | 否 | iqr 或 zscore |
+| outlierThreshold | 异常值阈值 | Float | 否 | zscore 时默认 3.0 |
+| columns | 目标列 | Array | 否 | 默认全部列，用户可选 |
+| highlight | 高亮策略 | String | 否 | missing/outlier/both，默认 both |
 
 #### 2.1.3 响应数据
 
@@ -107,34 +110,7 @@
 |----|----|----|----|----|----|
 | code | number | 是 | | 响应码, 0-成功,1-失败 | |
 | message | String | 否 | | 提示信息 | |
-| data | Object | 否 | | 返回值 | 清洗结果摘要 |
-
-### 2.2 异常值检测
-
-#### 2.2.1 基本信息
-> 接口名: detectOutliers
->
-> 请求路径: /datasets/{id}/clean/outliers
->
-> 请求方式: POST
-
-#### 2.2.2 请求参数
-
-| 参数名称 | 说明 | 类型 | 是否必须 | 备注 |
-| ---- | -------- | ------ | ------ | ----------|
-| id | 数据集ID | String | 是 | |
-| method | 检测方法 | String | 是 | iqr 或 zscore |
-| threshold | 阈值 | Float | 否 | zscore 时默认 3.0 |
-| columns | 目标列 | Array | 否 | 默认全部数值列 |
-| action | 处理方式 | String | 否 | mark 或 drop |
-
-#### 2.2.3 响应数据
-
-| 名称 | 类型 | 是否必须 | 默认值 | 备注 | 其他信息 |
-|----|----|----|----|----|----|
-| code | number | 是 | | 响应码, 0-成功,1-失败 | |
-| message | String | 否 | | 提示信息 | |
-| data | Object | 否 | | 返回值 | 异常值统计与样例 |
+| data | Object | 否 | | 返回值 | 清洗结果摘要与高亮信息 |
 
 ---
 
@@ -154,7 +130,7 @@
 | 参数名称 | 说明 | 类型 | 是否必须 | 备注 |
 | ---- | -------- | ------ | ------ | ----------|
 | datasetId | 数据集ID | String | 是 | |
-| features | 特征列 | Array | 是 | |
+| features | 特征列 | Array | 是 | 用户选择 |
 | k | 聚类数 | Integer | 是 | |
 | maxIter | 最大迭代 | Integer | 否 | 默认 300 |
 
@@ -182,8 +158,8 @@
 | 参数名称 | 说明 | 类型 | 是否必须 | 备注 |
 | ---- | -------- | ------ | ------ | ----------|
 | datasetId | 数据集ID | String | 是 | |
-| target | 目标列 | String | 是 | |
-| features | 特征列 | Array | 是 | |
+| target | 目标列 | String | 是 | 用户选择 |
+| features | 特征列 | Array | 是 | 用户选择 |
 | testSize | 测试集比例 | Float | 否 | 默认 0.2 |
 
 #### 3.2.3 响应数据
@@ -215,8 +191,8 @@
 | ---- | -------- | ------ | ------ | ----------|
 | datasetId | 数据集ID | String | 是 | |
 | chartType | 图表类型 | String | 是 | bar/line/scatter/box |
-| x | X轴列 | String | 是 | |
-| y | Y轴列 | String | 否 | 视图表类型而定 |
+| x | X轴列 | String | 是 | 用户选择 |
+| y | Y轴列 | String | 否 | 视图表类型而定，用户选择 |
 | options | 图表配置 | Object | 否 | 标题、颜色、聚合等 |
 
 #### 4.1.3 响应数据
