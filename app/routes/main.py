@@ -1,7 +1,7 @@
-from flask import Flask
+from flask import Blueprint
 
-app = Flask(__name__)
+bp = Blueprint("main", __name__)
 
-@app.get("/")
+@bp.get("/")
 def mainPage():
     return "这里是首页"
