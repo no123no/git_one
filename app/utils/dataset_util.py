@@ -13,7 +13,7 @@ def _save_metadata(meta):
         json.dump(meta, f, ensure_ascii=False, indent=2)
 
 
-def get_dataset(dataset_id: str) -> pd.DataFrame:
+def get_dataset(dataset_id: str) -> tuple[pd.DataFrame | None, int | None]:
     meta = _load_metadata()
     if dataset_id not in meta:
         return None, None
