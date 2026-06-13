@@ -1,0 +1,123 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Microsoft Yahei", sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f5f7fa;
+}
+
+.container {
+    width: 95%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+.header {
+    background: #2c3e50;
+    color: #fff;
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+}
+.header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.nav a {
+    color: #fff;
+    text-decoration: none;
+    margin-left: 1.2rem;
+    padding: 0.5rem 0;
+}
+.nav a:hover {
+    border-bottom: 2px solid #3498db;
+}
+
+.main {
+    min-height: 70vh;
+}
+
+.card {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.form-item {
+    margin: 1rem 0;
+}
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+input, select, button {
+    padding: 0.6rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+input, select {
+    width: 100%;
+    max-width: 400px;
+}
+button {
+    background: #3498db;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    margin-right: 1rem;
+}
+button:hover {
+    background: #2980b9;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+}
+th, td {
+    border: 1px solid #ddd;
+    padding: 0.8rem;
+    text-align: center;
+}
+th {
+    background: #f0f2f5;
+}
+
+.tip {
+    padding: 1rem;
+    border-radius: 4px;
+    margin: 1rem 0;
+}
+.success {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+.error {
+    background: #ffebee;
+    color: #c62828;
+}
+
+@media (max-width: 768px) {
+    .header .container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .nav {
+        text-align: center;
+    }
+    .nav a {
+        margin: 0 0.5rem;
+    }
+}

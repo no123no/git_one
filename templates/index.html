@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>欢迎使用交互式数据分析系统</h2>
+    <p style="margin: 1rem 0; font-size: 16px;">
+        支持 CSV / Excel 数据上传、清洗、分析、可视化与结果导出，适用于教学与实验场景。
+    </p>
+    <div style="margin-top: 2rem;">
+        <a href="/upload"><button>开始上传数据</button></a>
+        <a href="/history"><button>查看历史记录</button></a>
+    </div>
+</div>
+{% endblock %}
