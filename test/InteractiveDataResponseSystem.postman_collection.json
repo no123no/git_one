@@ -1,0 +1,1063 @@
+{
+  "info": {
+    "_postman_id": "9fd4d2fa-cf4d-4b7b-85ec-2812d7e20a1b",
+    "name": "InteractiveDataResponseSystem API Tests",
+    "description": "根据 references/API文档.md 编写的 Postman 测试集合。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "datasetId",
+      "value": "replace-with-valid-dataset-id"
+    },
+    {
+      "key": "dirtyDatasetId",
+      "value": "replace-with-valid-dirty-dataset-id"
+    },
+    {
+      "key": "invalidDatasetId",
+      "value": "not-exists-dataset-id"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. 数据管理接口",
+      "item": [
+        {
+          "name": "上传标准数据集 - 成功",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "test/data/sample_dataset.csv"
+                },
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "sample_dataset"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/datasets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('code 为 0', function () { pm.expect(body.code).to.eql(0); });",
+                  "pm.test('返回 datasetId', function () { pm.expect(body.data).to.have.property('datasetId'); });",
+                  "if (body.data && body.data.datasetId) { pm.environment.set('datasetId', body.data.datasetId); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "上传脏数据集 - 成功",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "test/data/dirty_dataset.csv"
+                },
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "dirty_dataset"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/datasets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('code 为 0', function () { pm.expect(body.code).to.eql(0); });",
+                  "pm.test('返回 dirtyDatasetId', function () { pm.expect(body.data).to.have.property('datasetId'); });",
+                  "if (body.data && body.data.datasetId) { pm.environment.set('dirtyDatasetId', body.data.datasetId); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "上传数据集 - 缺少 file",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "missing_file_case"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/datasets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('缺少 file 时失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "上传数据集 - 空文件",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "test/data/empty.csv"
+                },
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "empty_file_case"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/datasets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let body = null;",
+                  "try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test('空文件应失败', function () { pm.expect(body ? body.code : pm.response.code).to.be.oneOf([1, 400, 422]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "上传数据集 - 非法文件类型",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "test/data/invalid_file.txt"
+                },
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "invalid_type_case"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/datasets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let body = null;",
+                  "try { body = pm.response.json(); } catch (e) {}",
+                  "pm.test('非法文件类型应失败', function () { pm.expect(body ? body.code : pm.response.code).to.be.oneOf([1, 400, 415, 422]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "预览数据集 - 成功",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/datasets/{{datasetId}}/preview?limit=20"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('code 为 0', function () { pm.expect(body.code).to.eql(0); });",
+                  "pm.test('包含 columns 和 rows', function () { pm.expect(body.data).to.have.property('columns'); pm.expect(body.data).to.have.property('rows'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "预览数据集 - 无效 datasetId",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/datasets/{{invalidDatasetId}}/preview?limit=20"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('无效 datasetId 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "预览数据集 - limit 非法",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/datasets/{{datasetId}}/preview?limit=-1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('非法 limit 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "导出数据集 - CSV 成功",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/datasets/{{datasetId}}/export?format=csv"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let body = null;",
+                  "try { body = pm.response.json(); } catch (e) {}",
+                  "if (body) {",
+                  "  pm.test('导出成功时 code 为 0', function () { pm.expect(body.code).to.eql(0); });",
+                  "} else {",
+                  "  pm.test('文件流导出时 HTTP 状态正常', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "导出数据集 - 非法 format",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/datasets/{{datasetId}}/export?format=pdf"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('非法 format 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "导出数据集 - 无效 datasetId",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/datasets/{{invalidDatasetId}}/export?format=xlsx"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('无效 datasetId 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. 数据清洗接口",
+      "item": [
+        {
+          "name": "统一清洗与高亮 - 成功",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"missingStrategy\": \"mean\",\n  \"outlierMethod\": \"iqr\",\n  \"columns\": [\"feature1\", \"feature2\"],\n  \"highlight\": \"both\"\n}"
+            },
+            "url": "{{baseUrl}}/datasets/{{dirtyDatasetId}}/clean"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('code 为 0', function () { pm.expect(body.code).to.eql(0); });",
+                  "pm.test('包含 data', function () { pm.expect(body.data).to.be.an('object'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "统一清洗与高亮 - custom 缺少 missingValue",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"missingStrategy\": \"custom\",\n  \"outlierMethod\": \"iqr\",\n  \"columns\": [\"feature1\"],\n  \"highlight\": \"both\"\n}"
+            },
+            "url": "{{baseUrl}}/datasets/{{dirtyDatasetId}}/clean"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('custom 缺少 missingValue 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "统一清洗与高亮 - 无效 outlierMethod",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"missingStrategy\": \"mean\",\n  \"outlierMethod\": \"abc\",\n  \"columns\": [\"feature1\"],\n  \"highlight\": \"both\"\n}"
+            },
+            "url": "{{baseUrl}}/datasets/{{dirtyDatasetId}}/clean"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('无效 outlierMethod 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "统一清洗与高亮 - columns 为空数组",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"missingStrategy\": \"mean\",\n  \"outlierMethod\": \"iqr\",\n  \"columns\": [],\n  \"highlight\": \"both\"\n}"
+            },
+            "url": "{{baseUrl}}/datasets/{{dirtyDatasetId}}/clean"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('空 columns 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. 分析功能接口",
+      "item": [
+        {
+          "name": "K-Means 聚类 - 成功",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"datasetId\": \"{{datasetId}}\",\n  \"features\": [\"feature1\", \"feature2\"],\n  \"k\": 3,\n  \"maxIter\": 300\n}"
+            },
+            "url": "{{baseUrl}}/analysis/kmeans"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('code 为 0', function () { pm.expect(body.code).to.eql(0); });",
+                  "pm.test('包含 inertia 和 labels', function () { pm.expect(body.data).to.have.property('inertia'); pm.expect(body.data).to.have.property('labels'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K-Means 聚类 - features 为空数组",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"datasetId\": \"{{datasetId}}\",\n  \"features\": [],\n  \"k\": 3\n}"
+            },
+            "url": "{{baseUrl}}/analysis/kmeans"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('空 features 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K-Means 聚类 - k 非法",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"datasetId\": \"{{datasetId}}\",\n  \"features\": [\"feature1\", \"feature2\"],\n  \"k\": 0\n}"
+            },
+            "url": "{{baseUrl}}/analysis/kmeans"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('k=0 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "线性回归预测 - 成功",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"datasetId\": \"{{datasetId}}\",\n  \"target\": \"target\",\n  \"features\": [\"feature1\", \"feature2\"],\n  \"testSize\": 0.2\n}"
+            },
+            "url": "{{baseUrl}}/analysis/linear-regression"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('code 为 0', function () { pm.expect(body.code).to.eql(0); });",
+                  "pm.test('包含 r2 和 mse', function () { pm.expect(body.data).to.have.property('r2'); pm.expect(body.data).to.have.property('mse'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "线性回归预测 - target 缺失",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"datasetId\": \"{{datasetId}}\",\n  \"features\": [\"feature1\", \"feature2\"]\n}"
+            },
+            "url": "{{baseUrl}}/analysis/linear-regression"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('缺少 target 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "线性回归预测 - features 为空数组",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"datasetId\": \"{{datasetId}}\",\n  \"target\": \"target\",\n  \"features\": []\n}"
+            },
+            "url": "{{baseUrl}}/analysis/linear-regression"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('空 features 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "线性回归预测 - testSize 越界",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"datasetId\": \"{{datasetId}}\",\n  \"target\": \"target\",\n  \"features\": [\"feature1\", \"feature2\"],\n  \"testSize\": 1.5\n}"
+            },
+            "url": "{{baseUrl}}/analysis/linear-regression"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('testSize 越界应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. 可视化接口",
+      "item": [
+        {
+          "name": "生成图表 - 成功",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"datasetId\": \"{{datasetId}}\",\n  \"chartType\": \"scatter\",\n  \"x\": \"feature1\",\n  \"y\": \"feature2\",\n  \"options\": {\n    \"title\": \"Scatter Chart\",\n    \"color\": \"#2F80ED\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/charts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('code 为 0', function () { pm.expect(body.code).to.eql(0); });",
+                  "pm.test('data 存在', function () { pm.expect(body.data).to.be.an('object'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "生成图表 - chartType 非法",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"datasetId\": \"{{datasetId}}\",\n  \"chartType\": \"pie\",\n  \"x\": \"feature1\"\n}"
+            },
+            "url": "{{baseUrl}}/charts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('非法 chartType 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "生成图表 - 缺少 x",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"datasetId\": \"{{datasetId}}\",\n  \"chartType\": \"bar\"\n}"
+            },
+            "url": "{{baseUrl}}/charts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('缺少 x 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "生成图表 - scatter 缺少 y",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"datasetId\": \"{{datasetId}}\",\n  \"chartType\": \"scatter\",\n  \"x\": \"feature1\"\n}"
+            },
+            "url": "{{baseUrl}}/charts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('scatter 缺少 y 应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "生成图表 - options 类型非法",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"datasetId\": \"{{datasetId}}\",\n  \"chartType\": \"bar\",\n  \"x\": \"feature1\",\n  \"options\": \"invalid-options\"\n}"
+            },
+            "url": "{{baseUrl}}/charts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('options 类型非法应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. 任务记录接口（扩展）",
+      "item": [
+        {
+          "name": "历史记录查询 - 成功",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs?page=1&size=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('code 为 0', function () { pm.expect(body.code).to.eql(0); });",
+                  "pm.test('包含 total 和 list', function () { pm.expect(body.data).to.have.property('total'); pm.expect(body.data).to.have.property('list'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "历史记录查询 - page 非法",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs?page=0&size=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('page 非法应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "历史记录查询 - size 非法",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs?page=1&size=-1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('size 非法应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "历史记录查询 - 非数字分页参数",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/jobs?page=abc&size=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('非数字分页参数应失败', function () { pm.expect(body.code).to.eql(1); });",
+                  "pm.test('message 存在', function () { pm.expect(body.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
