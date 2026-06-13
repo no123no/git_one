@@ -42,7 +42,8 @@ def clean_dataset_route(id):
         "columnCount": len(cleaned_df.columns),
         "missingHandled": report.get("missingHandled"),
         "outlierHandled": report.get("outlierHandled"),
-        "highlights": report.get("highlights")
+        "highlights": report.get("highlights"),
+        "cleanedData": cleaned_df.to_dict(orient='records')
     }
 
     return jsonify(success("清洗完成", result_data).__dict__)
