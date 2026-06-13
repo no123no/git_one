@@ -3,7 +3,6 @@
 ## 1. 模块说明
 
 模块名称：数据可视化模块（Visualization Module）
-
 主要功能：
 
 * 展示回归分析结果
@@ -18,12 +17,11 @@
 ## 2. 前端页面
 
 页面地址：
-
 ```text
 /visualization
 ```
 
-页面文件：
+页面文件位置：
 
 ```text
 templates/visualization.html

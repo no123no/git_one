@@ -30,7 +30,7 @@ async function fetchRegressionResult() {
     } catch(error) {
 
         console.log(
-            "等待后端接口接入"
+            "待后端接口接入"
         );
     }
 }

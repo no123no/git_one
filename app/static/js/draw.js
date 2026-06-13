@@ -87,7 +87,7 @@ function drawLineChart(dataset) {
 
     chart.setOption({
         title: {
-            text: `${xKey} 与 ${yKey} 的趋势线`
+            text: `${xKey} 与 ${yKey} 趋势线`
         },
         xAxis: {
             type: 'category',
