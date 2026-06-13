@@ -13,11 +13,7 @@ def _save_metadata(meta):
         json.dump(meta, f, ensure_ascii=False, indent=2)
 
 
-<<<<<<< HEAD
-def get_dataset(dataset_id: str) -> tuple[pd.DataFrame | None, int | None]:
-=======
 def get_dataset(dataset_id: str) -> tuple[pd.DataFrame, int]:
->>>>>>> 891acee (refactor 更新dataset_util中save_origin_dataset函数的参数错误)
     meta = _load_metadata()
     if dataset_id not in meta:
         return None, None
@@ -38,11 +34,6 @@ def get_dataset(dataset_id: str) -> tuple[pd.DataFrame, int]:
 def save_origin_dataset(df: pd.DataFrame)-> dict:
     meta = _load_metadata()
     dataset_id = str(len(meta)+1)
-<<<<<<< HEAD
-=======
-    if dataset_id not in meta:
-        return None
->>>>>>> 891acee (refactor 更新dataset_util中save_origin_dataset函数的参数错误)
 
     clean_path = os.path.join(file_config.ORIGIN_DATASET_PATH, f"{dataset_id}_origin.csv")
     df.to_csv(clean_path, index=False, encoding='utf-8')

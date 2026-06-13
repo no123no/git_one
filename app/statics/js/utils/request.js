@@ -1,5 +1,7 @@
 class Request {
-    BASE_URL = "http://localhost:5000/"
+    constructor(baseurl) {
+        BASE_URL = baseurl;
+    }
 
     request = async function (path, method, header, request_data) {
         const response = await fetch(path, {
@@ -32,5 +34,6 @@ class Request {
 }
 
 
+request = new Request("http://localhost:5000");
 
-export default Request;
+export default request;
