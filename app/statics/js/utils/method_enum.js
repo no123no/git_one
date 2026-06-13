@@ -8,10 +8,6 @@ class RequestHeader {
         "Content-Type": "application/json",
         "Accept": "application/json"
     };
-
-    static FORM_DATA = {
-        "Accept": "application/json"
-    };
 }
 
 export { RequestMethod, RequestHeader };
