@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-card">
+    <h2>数据清洗</h2>
+    <p style="margin: 1rem 0;">对数据集进行缺失值处理和异常值检测</p>
+    
+    <div class="form-item">
+        <label for="datasetSelect">选择数据集</label>
+        <select id="datasetSelect" onchange="loadDatasetInfo()">
+            <option value="">请选择数据集</option>
+        </select>
+    </div>
+    
+    <div id="datasetInfo" style="margin-top: 1rem; display: none;">
+        <h3>缺失值处理</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div>
+                <label>处理策略</label>
+                <select id="missingStrategy">
+                    <option value="drop">删除缺失值</option>
+                    <option value="mean">均值填充</option>
+                    <option value="median">中位数填充</option>
+                    <option value="mode">众数填充</option>
+                    <option value="custom">自定义值填充</option>
+                </select>
+            </div>
+            <div id="customValueDiv" style="display: none;">
+                <label>自定义填充值</label>
+                <input type="text" id="customValue" placeholder="输入填充值">
+            </div>
+        </div>
+        
+        <div class="form-item">
+            <button onclick="handleMissing()">处理缺失值</button>
+        </div>
+        
+        <hr style="margin: 2rem 0; border: none; border-top: 1px solid rgba(255,255,255,0.2);">
+        
+        <h3>异常值检测</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div>
+                <label>检测方法</label>
+                <select id="outlierMethod">
+                    <option value="iqr">IQR 方法</option>
+                    <option value="zscore">Z-score 方法</option>
+                </select>
+            </div>
+            <div>
+                <label>阈值</label>
+                <input type="number" id="outlierThreshold" value="3" step="0.1">
+            </div>
+            <div>
+                <label>处理方式</label>
+                <select id="outlierAction">
+                    <option value="mark">标记异常值</option>
+                    <option value="drop">删除异常值</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-item">
+            <button onclick="detectOutliers()">检测异常值</button>
+        </div>
+    </div>
+    
+    <div id="resultContainer" style="margin-top: 2rem;">
+        <h3>处理结果</h3>
+        <div id="resultContent">
+            <p style="color: rgba(255,255,255,0.7);">请选择数据集并进行清洗操作</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="/static/js/pages/clean.js"></script>
+{% endblock %}
