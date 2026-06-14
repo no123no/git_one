@@ -8,6 +8,7 @@ from werkzeug.utils import secure_filename
 
 from app.common.response import success, error
 from app.utils.dataset_util import get_dataset, save_origin_dataset
+from app.service.data_manage import csv_to_excel
 
 
 # 蓝图标识，和项目统一
@@ -102,10 +103,11 @@ def preview_dataset(ds_id):
 # 接口6：导出文件 GET /datasets/<ds_id>/export
 @bp.route("/datasets/<string:ds_id>/export", methods=["GET"])
 def export_dataset(ds_id):
-    info = get_dataset(ds_id)
+    df, info = get_dataset(ds_id)
     if not info:
         return jsonify(error("该数据集不存在").__dict__)
 
+    
     source_path = Path(info.get("pathClean") or info.get("pathRaw"))
     if not source_path.exists():
         return jsonify(error("数据集文件不存在").__dict__)
@@ -114,21 +116,10 @@ def export_dataset(ds_id):
     if export_format not in ["csv", "xlsx"]:
         return jsonify(error("仅支持导出 csv、xlsx 格式").__dict__)
 
-    try:
-        if source_path.suffix.lower() == ".csv":
-            df = pd.read_csv(source_path)
-        else:
-            df = pd.read_excel(source_path)
-    except Exception as e:
-        return jsonify(error(f"读取文件失败：{str(e)}").__dict__)
-
+    file_path = ""
+    if export_format == "csv":
+        file_path = source_path
+    elif export_format == "xlsx":
+        file_path = csv_to_excel(df, source_path)
     
-    try:
-        if export_format == "csv":
-            df.to_csv(source_path, index=False, encoding="utf-8-sig")
-        else:
-            df.to_excel(source_path, index=False)
-    except Exception as e:
-        return jsonify(error(f"导出文件失败：{str(e)}").__dict__)
-
-    return send_file(str(source_path), as_attachment=True, download_name=f"{info['name']}_export.{export_format}")
+    return send_file(str(file_path), as_attachment=True, download_name=f"{ds_id}_export.{export_format}")

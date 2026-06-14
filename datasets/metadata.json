@@ -1,3 +1,14 @@
 {
-   
+  "1": {
+    "pathRaw": "datasets/origin_dataset/1_origin.csv",
+    "pathClean": "datasets/cleaned_dataset/1_clean.csv",
+    "rowCount": 5,
+    "columnCount": 5
+  },
+  "2": {
+    "pathRaw": "datasets/origin_dataset/2_origin.csv",
+    "pathClean": null,
+    "rowCount": 5,
+    "columnCount": 5
+  }
 }
