@@ -7,15 +7,8 @@ from flask import Blueprint, request, send_file, jsonify
 from werkzeug.utils import secure_filename
 
 from app.common.response import success, error
-from app.utils.dataset_util import (
-    get_dataset,
-    get_dataset_info as util_get_dataset_info,
-    list_datasets as util_list_datasets,
-    save_origin_dataset,
-    delete_dataset as util_delete_dataset,
-    ORIGIN_DATASET_DIR,
-    CLEANED_DATASET_DIR,
-)
+from app.utils.dataset_util import get_dataset, save_origin_dataset, 
+
 
 # 蓝图标识，和项目统一
 bp = Blueprint("data_management", __name__)
@@ -46,12 +39,8 @@ def upload_dataset():
     if not filename or not _allowed_file(filename):
         return jsonify(error("仅支持 csv / xls / xlsx 格式文件").__dict__)
 
-    dataset_id = str(uuid.uuid4())
-    save_name = secure_filename(dataset_name or filename)
     ext = Path(filename).suffix.lower()
-    save_filename = f"{dataset_id}_{save_name}{ext}"
-    full_path = ORIGIN_DATASET_DIR / save_filename
-
+    
     try:
         file_bytes = file.read()
         if ext == ".csv":
@@ -62,32 +51,21 @@ def upload_dataset():
     except Exception as e:
         return jsonify(error(f"文件解析失败：{str(e)}").__dict__)
 
-    try:
-        ORIGIN_DATASET_DIR.mkdir(parents=True, exist_ok=True)
-        full_path.write_bytes(file_bytes)
-    except Exception as e:
-        return jsonify(error(f"文件保存失败：{str(e)}").__dict__)
-
-    save_origin_dataset(dataset_id, full_path, df, dataset_name if dataset_name else filename)
-    return jsonify(success("文件上传成功", {
-        "datasetId": dataset_id,
-        "name": dataset_name if dataset_name else filename,
-        "rowCount": rows,
-        "columnCount": cols
-    }).__dict__)
+    save_origin_dataset(df)
+    return jsonify(success("文件上传成功").__dict__)
 
 
 # 接口2：数据集列表 GET /datasets
 @bp.route("/datasets", methods=["GET"])
 def list_datasets():
-    datasets = util_list_datasets()
+    datasets = get_dataset()
     return jsonify(success("数据集列表获取成功", datasets).__dict__)
 
 
 # 接口3：获取数据集详情 GET /datasets/<ds_id>
 @bp.route("/datasets/<string:ds_id>", methods=["GET"])
 def get_dataset_route(ds_id):
-    info = util_get_dataset_info(ds_id)
+    info = get_dataset(ds_id)
     if not info:
         return jsonify(error("该数据集不存在").__dict__)
     return jsonify(success("数据集详情获取成功", info).__dict__)
@@ -96,7 +74,7 @@ def get_dataset_route(ds_id):
 # 接口4：删除数据集 DELETE /datasets/<ds_id>
 @bp.route("/datasets/<string:ds_id>", methods=["DELETE"])
 def delete_dataset_route(ds_id):
-    if not util_delete_dataset(ds_id):
+    if not get_dataset(ds_id):
         return jsonify(error("该数据集不存在").__dict__)
     return jsonify(success("数据集已删除").__dict__)
 
@@ -104,7 +82,7 @@ def delete_dataset_route(ds_id):
 # 接口5：预览数据 GET /datasets/<ds_id>/preview
 @bp.route("/datasets/<string:ds_id>/preview", methods=["GET"])
 def preview_dataset(ds_id):
-    info = util_get_dataset_info(ds_id)
+    df, info = get_dataset(ds_id)
     if not info:
         return jsonify(error("该数据集不存在").__dict__)
 
@@ -114,11 +92,7 @@ def preview_dataset(ds_id):
 
     limit = request.args.get("limit", 20, type=int)
 
-    try:
-        df = _read_dataframe(file_path, nrows=limit)
-    except Exception as e:
-        return jsonify(error(f"读取文件失败：{str(e)}").__dict__)
-
+    
     return jsonify(success("预览数据读取成功", {
         "columns": df.columns.tolist(),
         "rows": df.to_dict("records")
@@ -128,7 +102,7 @@ def preview_dataset(ds_id):
 # 接口6：导出文件 GET /datasets/<ds_id>/export
 @bp.route("/datasets/<string:ds_id>/export", methods=["GET"])
 def export_dataset(ds_id):
-    info = util_get_dataset_info(ds_id)
+    info = get_dataset(ds_id)
     if not info:
         return jsonify(error("该数据集不存在").__dict__)
 

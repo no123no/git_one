@@ -36,7 +36,11 @@ def create_app():
     return app
 
 if __name__ == "__main__":
+<<<<<<< HEAD
     print("========项目启动中========")
     app = create_app()
     print("服务启动成功，访问：http://127.0.0.1:5000")
     app.run(debug=True)
+=======
+   app.run(debug=True)
+>>>>>>> 8ac4aff3885db61bd2718c2b34219e68bd712d57
