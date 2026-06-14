@@ -1,18 +1,12 @@
 import os, json
 import pandas as pd
-from pathlib import Path
 from app.config import file_config
-
-ORIGIN_DATASET_DIR = Path(file_config.ORIGIN_DATASET_PATH)
-CLEANED_DATASET_DIR = Path(file_config.CLEANED_DATASET_PATH)
-
 
 def _load_metadata():
     if not os.path.exists(file_config.META_DATA_PATH):
         return {}
     with open(file_config.META_DATA_PATH, 'r', encoding='utf-8') as f:
         return json.load(f)
-
 
 def _save_metadata(meta):
     with open(file_config.META_DATA_PATH, 'w', encoding='utf-8') as f:
@@ -37,56 +31,26 @@ def get_dataset(dataset_id: str) -> tuple[pd.DataFrame, int]:
 
     return df, info
 
-
-def get_dataset_info(dataset_id: str):
+def save_origin_dataset(df: pd.DataFrame)-> dict:
     meta = _load_metadata()
-    return meta.get(dataset_id)
+    dataset_id = str(len(meta)+1)
 
-
-def list_datasets():
-    return list(_load_metadata().values())
-
-
-def delete_dataset(dataset_id: str) -> bool:
-    meta = _load_metadata()
-    info = meta.pop(dataset_id, None)
-    if not info:
-        return False
-
-    for key in ['pathRaw', 'pathClean']:
-        path = info.get(key)
-        if path and os.path.exists(path):
-            try:
-                os.remove(path)
-            except OSError:
-                pass
-
-    _save_metadata(meta)
-    return True
-
-
-def save_origin_dataset(dataset_id: str, file_path: Path, df: pd.DataFrame, name: str) -> dict:
-    meta = _load_metadata()
-    meta[dataset_id] = {
-        'datasetId': dataset_id,
-        'name': name,
-        'pathRaw': str(file_path),
-        'pathClean': None,
-        'rowCount': len(df),
-        'columnCount': len(df.columns),
-    }
+    clean_path = os.path.join(file_config.ORIGIN_DATASET_PATH, f"{dataset_id}_origin.csv")
+    df.to_csv(clean_path, index=False, encoding='utf-8')
+    meta[dataset_id]['pathRaw'] = clean_path
+    meta[dataset_id]["pathClean"] = None
+    meta[dataset_id]['rowCount'] = len(df)
+    meta[dataset_id]['columnCount'] = len(df.columns)
     _save_metadata(meta)
     return meta[dataset_id]
 
-
-def save_clean_dataset(dataset_id: str, df: pd.DataFrame) -> dict:
+def save_clean_dataset(dataset_id: str, df: pd.DataFrame)-> dict:
     meta = _load_metadata()
     if dataset_id not in meta:
         return None
 
-    CLEANED_DATASET_DIR.mkdir(parents=True, exist_ok=True)
-    clean_path = CLEANED_DATASET_DIR / f"{dataset_id}_clean.csv"
-    df.to_csv(clean_path, index=False, encoding='utf-8-sig')
-    meta[dataset_id]['pathClean'] = str(clean_path)
+    clean_path = os.path.join(file_config.CLEANED_DATASET_PATH, f"{dataset_id}_clean.csv")
+    df.to_csv(clean_path, index=False, encoding='utf-8')
+    meta[dataset_id]['pathClean'] = clean_path
     _save_metadata(meta)
     return meta[dataset_id]
