@@ -13,7 +13,7 @@ def _save_metadata(meta):
         json.dump(meta, f, ensure_ascii=False, indent=2)
 
 
-def get_dataset(dataset_id: str) -> tuple[pd.DataFrame, int]:
+def get_dataset(dataset_id: str) -> tuple[pd.DataFrame, dict]:
     meta = _load_metadata()
     if dataset_id not in meta:
         return None, None
@@ -35,9 +35,10 @@ def save_origin_dataset(df: pd.DataFrame)-> dict:
     meta = _load_metadata()
     dataset_id = str(len(meta)+1)
 
-    clean_path = os.path.join(file_config.ORIGIN_DATASET_PATH, f"{dataset_id}_origin.csv")
-    df.to_csv(clean_path, index=False, encoding='utf-8')
-    meta[dataset_id]['pathRaw'] = clean_path
+    path = file_config.ORIGIN_DATASET_PATH+f"/{dataset_id}_origin.csv"
+    df.to_csv(path, index=False, encoding='utf-8')
+    meta[dataset_id] = {}
+    meta[dataset_id]['pathRaw'] = path
     meta[dataset_id]["pathClean"] = None
     meta[dataset_id]['rowCount'] = len(df)
     meta[dataset_id]['columnCount'] = len(df.columns)
@@ -49,7 +50,7 @@ def save_clean_dataset(dataset_id: str, df: pd.DataFrame)-> dict:
     if dataset_id not in meta:
         return None
 
-    clean_path = os.path.join(file_config.CLEANED_DATASET_PATH, f"{dataset_id}_clean.csv")
+    clean_path =file_config.CLEANED_DATASET_PATH+f"/{dataset_id}_clean.csv"
     df.to_csv(clean_path, index=False, encoding='utf-8')
     meta[dataset_id]['pathClean'] = clean_path
     _save_metadata(meta)
