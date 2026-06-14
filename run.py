@@ -1,7 +1,7 @@
 from flask import Flask
 from app.routes import analyse, chart, clean, data_manage, main, auth, pages
 
-app = Flask(__name__, static_folder='app/statics', static_url_path='/static', template_folder='app/templates')
+app = Flask(__name__, static_folder='app/statics', template_folder='app/templates')
 
 # 配置 session 密钥
 app.secret_key = 'your-secret-key-change-in-production'
