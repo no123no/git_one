@@ -122,14 +122,13 @@ def export_dataset(ds_id):
     except Exception as e:
         return jsonify(error(f"读取文件失败：{str(e)}").__dict__)
 
-    export_file_name = f"{ds_id}.{export_format}"
-    export_full_path = CLEANED_DATASET_DIR / export_file_name
+    
     try:
         if export_format == "csv":
-            df.to_csv(export_full_path, index=False, encoding="utf-8-sig")
+            df.to_csv(source_path, index=False, encoding="utf-8-sig")
         else:
-            df.to_excel(export_full_path, index=False)
+            df.to_excel(source_path, index=False)
     except Exception as e:
         return jsonify(error(f"导出文件失败：{str(e)}").__dict__)
 
-    return send_file(str(export_full_path), as_attachment=True, download_name=export_file_name)
+    return send_file(str(source_path), as_attachment=True, download_name=f"{info['name']}_export.{export_format}")
