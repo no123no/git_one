@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-card">
+    <h2>数据可视化</h2>
+    <p style="margin: 1rem 0;">选择数据集并生成图表</p>
+    
+    <div class="form-item">
+        <label for="datasetSelect">选择数据集</label>
+        <select id="datasetSelect" onchange="loadColumns()">
+            <option value="">请选择数据集</option>
+        </select>
+    </div>
+    
+    <div id="chartOptions" style="margin-top: 1rem; display: none;">
+        <h3>图表设置</h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div>
+                <label>图表类型</label>
+                <select id="chartType">
+                    <option value="bar">柱状图</option>
+                    <option value="line">折线图</option>
+                    <option value="scatter">散点图</option>
+                    <option value="pie">饼图</option>
+                </select>
+            </div>
+            <div>
+                <label>X轴字段</label>
+                <select id="xColumn">
+                    <option value="">请选择</option>
+                </select>
+            </div>
+            <div id="yColumnDiv">
+                <label>Y轴字段</label>
+                <select id="yColumn">
+                    <option value="">请选择</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-item">
+            <button onclick="generateChart()">生成图表</button>
+        </div>
+    </div>
+    
+    <div id="chartContainer" style="margin-top: 2rem;">
+        <h3>图表预览</h3>
+        <div id="chartPlaceholder" style="height: 400px; background: rgba(255,255,255,0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+            <p style="color: rgba(255,255,255,0.7);">图表将在此显示</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="/static/js/pages/visualize.js"></script>
+{% endblock %}

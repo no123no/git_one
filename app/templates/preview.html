@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2>数据预览</h2>
+        <div>
+            <a href="/upload"><button>上传新数据</button></a>
+        </div>
+    </div>
+    
+    <div class="form-item">
+        <label for="datasetSelect">选择数据集</label>
+        <select id="datasetSelect" onchange="loadPreview()">
+            <option value="">请选择数据集</option>
+        </select>
+    </div>
+    
+    <div class="form-item">
+        <label for="limitInput">预览行数</label>
+        <input type="number" id="limitInput" value="20" min="1" max="100">
+        <button onclick="loadPreview()">刷新预览</button>
+    </div>
+    
+    <div id="previewContainer" style="margin-top: 1rem;">
+        <p style="color: rgba(255,255,255,0.7);">请选择数据集进行预览</p>
+    </div>
+    
+    <div id="datasetInfo" style="margin-top: 1rem; display: none;">
+        <h3>数据集信息</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+            <div style="padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                <span style="font-weight: bold;">总行数:</span>
+                <span id="rowCount">-</span>
+            </div>
+            <div style="padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                <span style="font-weight: bold;">列数:</span>
+                <span id="columnCount">-</span>
+            </div>
+            <div style="padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                <span style="font-weight: bold;">大小:</span>
+                <span id="fileSize">-</span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 1rem;">
+            <a href="/clean"><button>开始清洗</button></a>
+            <a href="/visualize"><button>可视化分析</button></a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="/static/js/pages/preview.js"></script>
+{% endblock %}

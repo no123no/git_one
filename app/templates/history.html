@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2>历史记录</h2>
+        <button onclick="loadHistory()">刷新记录</button>
+    </div>
+    
+    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <button onclick="filterHistory('all')" class="filter-btn active">全部</button>
+        <button onclick="filterHistory('upload')" class="filter-btn">上传</button>
+        <button onclick="filterHistory('clean')" class="filter-btn">清洗</button>
+        <button onclick="filterHistory('analysis')" class="filter-btn">分析</button>
+        <button onclick="filterHistory('visualize')" class="filter-btn">可视化</button>
+    </div>
+    
+    <div id="historyContainer">
+        <p style="color: rgba(255,255,255,0.7);">加载中...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="/static/js/pages/history.js"></script>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-card">
+    <h2>算法分析</h2>
+    <p style="margin: 1rem 0;">使用机器学习算法对数据进行分析</p>
+    
+    <div class="form-item">
+        <label for="datasetSelect">选择数据集</label>
+        <select id="datasetSelect" onchange="loadColumns()">
+            <option value="">请选择数据集</option>
+        </select>
+    </div>
+    
+    <div id="analysisOptions" style="margin-top: 1rem; display: none;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <div>
+                <h3>K-Means 聚类分析</h3>
+                
+                <div class="form-item">
+                    <label>特征列（多选）</label>
+                    <select id="kmeansFeatures" multiple style="height: 100px;">
+                        <option value="">请选择</option>
+                    </select>
+                </div>
+                
+                <div class="form-item">
+                    <label>聚类数量 (K)</label>
+                    <input type="number" id="kmeansK" value="3" min="2" max="10">
+                </div>
+                
+                <div class="form-item">
+                    <button onclick="runKmeans()">执行聚类</button>
+                </div>
+            </div>
+            
+            <div>
+                <h3>线性回归预测</h3>
+                
+                <div class="form-item">
+                    <label>目标列</label>
+                    <select id="regressionTarget">
+                        <option value="">请选择</option>
+                    </select>
+                </div>
+                
+                <div class="form-item">
+                    <label>特征列（多选）</label>
+                    <select id="regressionFeatures" multiple style="height: 100px;">
+                        <option value="">请选择</option>
+                    </select>
+                </div>
+                
+                <div class="form-item">
+                    <label>测试集比例</label>
+                    <input type="number" id="regressionTestSize" value="0.2" min="0.1" max="0.5" step="0.05">
+                </div>
+                
+                <div class="form-item">
+                    <button onclick="runRegression()">执行回归</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="resultContainer" style="margin-top: 2rem;">
+        <h3>分析结果</h3>
+        <div id="resultContent">
+            <p style="color: rgba(255,255,255,0.7);">请选择数据集并执行分析</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="/static/js/pages/analysis.js"></script>
+{% endblock %}

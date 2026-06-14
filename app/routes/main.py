@@ -1,8 +1,7 @@
-from flask import Blueprint
+from flask import Blueprint, render_template
 
-# 只定义蓝图，不要导入自己
 bp = Blueprint("main", __name__)
 
 @bp.get("/")
 def mainPage():
-    return "这里是首页"
+    return render_template("index.html")

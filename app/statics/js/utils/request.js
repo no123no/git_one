@@ -1,11 +1,9 @@
-class Request {
-    constructor(baseurl) {
-        BASE_URL = baseurl;
-    }
+let BASE_URL = "http://localhost:5000";
 
-    request = async function (path, method, header, request_data) {
-        const response = await fetch(path, {
-            method: method, // 指定请求方法
+const request = {
+    request: async function(path, method, header, request_data) {
+        const response = await fetch(BASE_URL + path, {
+            method: method,
             headers: header,
             body: request_data
         });
@@ -14,7 +12,7 @@ class Request {
             throw new Error('Network response was not ok ' + response.statusText);
         }
         
-        data = await response.json();
+        const data = await response.json();
 
         if (data.code === 0) {
             return data;
@@ -22,18 +20,19 @@ class Request {
         
         alert(data.message);
         return Promise.reject(data);
+    },
+
+    get: function(path) {
+        return this.request(path, "GET", {}, {});
+    },
+
+    post: function(path, header, request_data) {
+        return this.request(path, "POST", header, request_data);
+    },
+
+    delete: function(path) {
+        return this.request(path, "DELETE", {}, {});
     }
-
-    get = function (path) {
-        return this.request(this.BASE_URL + path, "GET", {}, {});
-    }
-
-    post = function (path, header, request_data) {
-        return this.request(this.BASE_URL + path, "POST", header, request_data);
-    }
-}
-
-
-request = new Request("http://localhost:5000");
+};
 
 export default request;
