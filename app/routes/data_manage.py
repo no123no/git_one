@@ -1,188 +1,161 @@
-import os
+﻿import io
 import uuid
+from pathlib import Path
+
 import pandas as pd
-import config
-from flask import Blueprint, request, send_file
-from datetime import datetime
+from flask import Blueprint, request, send_file, jsonify
+from werkzeug.utils import secure_filename
+
+from app.common.response import success, error
+from app.utils.dataset_util import (
+    get_dataset,
+    get_dataset_info as util_get_dataset_info,
+    list_datasets as util_list_datasets,
+    save_origin_dataset,
+    delete_dataset as util_delete_dataset,
+    ORIGIN_DATASET_DIR,
+    CLEANED_DATASET_DIR,
+)
 
 # 蓝图标识，和项目统一
 bp = Blueprint("data_management", __name__)
-# 统一返回格式
-from app.common.response import success, error
-# 从run导入全局db
-from run import db
 
-# 允许上传的文件后缀
-ALLOW_EXTENSIONS = {"csv", "xls", "xlsx"}
+ALLOWED_EXTENSIONS = {".csv", ".xls", ".xlsx"}
 
-# 文件格式校验
-def allowed_file(filename):
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOW_EXTENSIONS
 
-# 数据集数据库模型
-class Dataset(db.Model):
-    __tablename__ = "dataset"
-    id = db.Column(db.String(36), primary_key=True, comment="数据集唯一ID")
-    name = db.Column(db.String(100), nullable=True, comment="数据集名称")
-    file_path = db.Column(db.String(255), nullable=False, comment="文件完整路径")
-    row_count = db.Column(db.Integer, nullable=False, comment="表格行数")
-    column_count = db.Column(db.Integer, nullable=False, comment="表格列数")
-    create_time = db.Column(db.DateTime, default=datetime.now, comment="上传时间")
+def _allowed_file(filename: str) -> bool:
+    return Path(filename).suffix.lower() in ALLOWED_EXTENSIONS
+
+
+def _read_dataframe(file_path: Path, nrows=None):
+    if file_path.suffix.lower() == ".csv":
+        return pd.read_csv(file_path, nrows=nrows)
+    return pd.read_excel(file_path, nrows=nrows)
+
 
 # 接口1：上传文件 POST /datasets
 @bp.route("/datasets", methods=["POST"])
 def upload_dataset():
-    # 判断是否携带文件
     if "file" not in request.files:
-        return error("未选择上传文件")
+        return jsonify(error("未选择上传文件").__dict__)
+
     file = request.files["file"]
-    dataset_name = request.form.get("name", "")
     filename = file.filename
+    dataset_name = request.form.get("name", "")
 
-    # 校验文件类型
-    if not allowed_file(filename):
-        return error("仅支持 csv / xls / xlsx 格式文件")
+    if not filename or not _allowed_file(filename):
+        return jsonify(error("仅支持 csv / xls / xlsx 格式文件").__dict__)
 
-    # 生成唯一文件ID
     dataset_id = str(uuid.uuid4())
-    ext = filename.rsplit(".", 1)[1].lower()
-    save_filename = f"{dataset_id}.{ext}"
+    save_name = secure_filename(dataset_name or filename)
+    ext = Path(filename).suffix.lower()
+    save_filename = f"{dataset_id}_{save_name}{ext}"
+    full_path = ORIGIN_DATASET_DIR / save_filename
 
-    # 读取配置中的存储路径
-    save_dir = config.ORIGIN_DATASET_PATH
-    full_path = os.path.join(save_dir, save_filename)
-    file.save(full_path)
-
-    # 读取表格行列数
     try:
-        if ext == "csv":
-            df = pd.read_csv(full_path)
+        file_bytes = file.read()
+        if ext == ".csv":
+            df = pd.read_csv(io.BytesIO(file_bytes))
         else:
-            df = pd.read_excel(full_path)
-        rows = df.shape[0]
-        cols = df.shape[1]
+            df = pd.read_excel(io.BytesIO(file_bytes))
+        rows, cols = df.shape
     except Exception as e:
-        return error(f"文件解析失败：{str(e)}")
+        return jsonify(error(f"文件解析失败：{str(e)}").__dict__)
 
-    # 存入数据库
-    new_dataset = Dataset(
-        id=dataset_id,
-        name=dataset_name if dataset_name else filename,
-        file_path=full_path,
-        row_count=rows,
-        column_count=cols
-    )
-    db.session.add(new_dataset)
-    db.session.commit()
+    try:
+        ORIGIN_DATASET_DIR.mkdir(parents=True, exist_ok=True)
+        full_path.write_bytes(file_bytes)
+    except Exception as e:
+        return jsonify(error(f"文件保存失败：{str(e)}").__dict__)
 
-    return success("文件上传成功", {
+    save_origin_dataset(dataset_id, full_path, df, dataset_name if dataset_name else filename)
+    return jsonify(success("文件上传成功", {
         "datasetId": dataset_id,
+        "name": dataset_name if dataset_name else filename,
         "rowCount": rows,
         "columnCount": cols
-    })
+    }).__dict__)
 
-# 数据集序列化
-def serialize_dataset(dataset_info):
-    return {
-        "datasetId": dataset_info.id,
-        "name": dataset_info.name,
-        "filePath": dataset_info.file_path,
-        "rowCount": dataset_info.row_count,
-        "columnCount": dataset_info.column_count,
-        "createTime": dataset_info.create_time.strftime("%Y-%m-%d %H:%M:%S")
-    }
 
 # 接口2：数据集列表 GET /datasets
 @bp.route("/datasets", methods=["GET"])
 def list_datasets():
-    datasets = Dataset.query.order_by(Dataset.create_time.desc()).all()
-    return success("数据集列表获取成功", [serialize_dataset(ds) for ds in datasets])
+    datasets = util_list_datasets()
+    return jsonify(success("数据集列表获取成功", datasets).__dict__)
+
 
 # 接口3：获取数据集详情 GET /datasets/<ds_id>
 @bp.route("/datasets/<string:ds_id>", methods=["GET"])
-def get_dataset_info(ds_id):
-    dataset_info = Dataset.query.get(ds_id)
-    if not dataset_info:
-        return error("该数据集不存在")
-    return success("数据集详情获取成功", serialize_dataset(dataset_info))
+def get_dataset_route(ds_id):
+    info = util_get_dataset_info(ds_id)
+    if not info:
+        return jsonify(error("该数据集不存在").__dict__)
+    return jsonify(success("数据集详情获取成功", info).__dict__)
+
 
 # 接口4：删除数据集 DELETE /datasets/<ds_id>
 @bp.route("/datasets/<string:ds_id>", methods=["DELETE"])
-def delete_dataset(ds_id):
-    dataset_info = Dataset.query.get(ds_id)
-    if not dataset_info:
-        return error("该数据集不存在")
+def delete_dataset_route(ds_id):
+    if not util_delete_dataset(ds_id):
+        return jsonify(error("该数据集不存在").__dict__)
+    return jsonify(success("数据集已删除").__dict__)
 
-    file_path = dataset_info.file_path
-    if os.path.exists(file_path):
-        try:
-            os.remove(file_path)
-        except Exception as e:
-            return error(f"删除原始文件失败：{str(e)}")
-
-    db.session.delete(dataset_info)
-    db.session.commit()
-    return success("数据集已删除")
 
 # 接口5：预览数据 GET /datasets/<ds_id>/preview
 @bp.route("/datasets/<string:ds_id>/preview", methods=["GET"])
 def preview_dataset(ds_id):
-    dataset_info = Dataset.query.get(ds_id)
-    if not dataset_info:
-        return error("该数据集不存在")
+    info = util_get_dataset_info(ds_id)
+    if not info:
+        return jsonify(error("该数据集不存在").__dict__)
 
-    # 预览行数，默认前20行
+    file_path = Path(info.get("pathClean") or info.get("pathRaw"))
+    if not file_path.exists():
+        return jsonify(error("数据集文件不存在").__dict__)
+
     limit = request.args.get("limit", 20, type=int)
-    file_path = dataset_info.file_path
-    if not os.path.exists(file_path):
-        return error("原始文件已丢失")
 
     try:
-        ext = file_path.rsplit(".", 1)[1].lower()
-        if ext == "csv":
-            df = pd.read_csv(file_path, nrows=limit)
-        else:
-            df = pd.read_excel(file_path, nrows=limit)
+        df = _read_dataframe(file_path, nrows=limit)
     except Exception as e:
-        return error(f"读取文件失败：{str(e)}")
+        return jsonify(error(f"读取文件失败：{str(e)}").__dict__)
 
-    return success("预览数据读取成功", {
+    return jsonify(success("预览数据读取成功", {
         "columns": df.columns.tolist(),
         "rows": df.to_dict("records")
-    })
+    }).__dict__)
 
-# 接口3：导出文件 GET /datasets/<ds_id>/export
+
+# 接口6：导出文件 GET /datasets/<ds_id>/export
 @bp.route("/datasets/<string:ds_id>/export", methods=["GET"])
 def export_dataset(ds_id):
-    dataset_info = Dataset.query.get(ds_id)
-    if not dataset_info:
-        return error("该数据集不存在")
+    info = util_get_dataset_info(ds_id)
+    if not info:
+        return jsonify(error("该数据集不存在").__dict__)
 
-    source_path = dataset_info.file_path
-    if not os.path.exists(source_path):
-        return error("原始文件已丢失")
+    source_path = Path(info.get("pathClean") or info.get("pathRaw"))
+    if not source_path.exists():
+        return jsonify(error("数据集文件不存在").__dict__)
 
-    # 获取导出格式，默认csv
     export_format = request.args.get("format", "csv")
     if export_format not in ["csv", "xlsx"]:
-        return error("仅支持导出 csv、xlsx 格式")
+        return jsonify(error("仅支持导出 csv、xlsx 格式").__dict__)
 
-    # 读取全部原始数据
-    ext_source = source_path.rsplit(".", 1)[1].lower()
-    if ext_source == "csv":
-        df = pd.read_csv(source_path)
-    else:
-        df = pd.read_excel(source_path)
+    try:
+        if source_path.suffix.lower() == ".csv":
+            df = pd.read_csv(source_path)
+        else:
+            df = pd.read_excel(source_path)
+    except Exception as e:
+        return jsonify(error(f"读取文件失败：{str(e)}").__dict__)
 
-    # 生成导出文件
-    export_dir = config.CLEANED_DATASET_PATH
-    export_file_name = f"{dataset_info.name}.{export_format}"
-    export_full_path = os.path.join(export_dir, export_file_name)
+    export_file_name = f"{ds_id}.{export_format}"
+    export_full_path = CLEANED_DATASET_DIR / export_file_name
+    try:
+        if export_format == "csv":
+            df.to_csv(export_full_path, index=False, encoding="utf-8-sig")
+        else:
+            df.to_excel(export_full_path, index=False)
+    except Exception as e:
+        return jsonify(error(f"导出文件失败：{str(e)}").__dict__)
 
-    if export_format == "csv":
-        df.to_csv(export_full_path, index=False, encoding="utf-8-sig")
-    else:
-        df.to_excel(export_full_path, index=False)
-
-    # 浏览器直接下载
-    return send_file(export_full_path, as_attachment=True, download_name=export_file_name)
+    return send_file(str(export_full_path), as_attachment=True, download_name=export_file_name)
