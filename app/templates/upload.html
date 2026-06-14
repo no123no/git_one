@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-card">
+    <h2>数据上传</h2>
+    <p style="margin: 1rem 0;">支持上传 CSV 或 Excel 格式的数据集文件</p>
+    
+    <form id="uploadForm" enctype="multipart/form-data">
+        <div class="form-item">
+            <label for="fileInput">选择文件</label>
+            <input type="file" id="fileInput" name="file" accept=".csv,.xlsx,.xls" required>
+            <p style="font-size: 0.9rem; color: rgba(255,255,255,0.7); margin-top: 0.5rem;">
+                支持格式: .csv, .xlsx, .xls
+            </p>
+        </div>
+        
+        <div class="form-item">
+            <label for="datasetName">数据集名称</label>
+            <input type="text" id="datasetName" placeholder="请输入数据集名称" required>
+        </div>
+        
+        <div class="form-item">
+            <button type="submit" id="uploadBtn">上传文件</button>
+        </div>
+    </form>
+    
+    <div id="uploadProgress" style="display: none; margin-top: 1rem;">
+        <div style="height: 20px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden;">
+            <div id="progressBar" style="height: 100%; background: #4CAF50; width: 0%; transition: width 0.3s ease;"></div>
+        </div>
+        <p id="progressText" style="margin-top: 0.5rem;">上传中...</p>
+    </div>
+</div>
+
+<div class="content-card">
+    <h3>已上传数据集</h3>
+    <div id="datasetList">
+        <p style="color: rgba(255,255,255,0.7);">暂无数据集，请先上传</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="/static/js/pages/upload.js"></script>
+{% endblock %}
